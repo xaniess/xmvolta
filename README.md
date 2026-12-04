@@ -1,9 +1,12 @@
-# XM5 Windows proof of concept 0.0.2
+# XM5 Windows proof of concept 0.0.3
 
 Source-only experimental build, not a tested Windows binary. No UI, installer, updater, telemetry, automatic switching, firmware operations, or device disconnection. The `release` command closes only the proprietary control socket. The prototype links SonyBridge at the audited revision d0ecd561ebf6f1cb87ffbf29528107b2221724d5 (MIT); retain its license and notices when distributing. New code is a project scaffold, with final licensing to be selected before publication.
 
-## Changes in 0.0.2
-Read-only refresh retries for devices, source-switch preflight/readback and pin preflight/readback (up to 3 attempts; 150/350 ms spacing). All incomplete reads are printed for diagnosis. No stale list authorizes a write; no write is automatically retried, and already-selected sources/lock states are no-ops. The underlying transport is unchanged, so timeouts or control-channel contention can still happen. Source-only; this revision has not been compiled or tested on physical hardware. The inactive-source pause behavior is not changed.
+## Changes in 0.0.3
+Native automatic switching continues with the control socket released (confirmed by user). Leave native multipoint in charge. This build splits device-list and playback-lock reads from the full settings refresh, using the cached capability list for this connection. A switch performs a fresh device read before writing and a separate device read after writing. Read attempts reduced to two; failures never authorize writes and writes are never automatically retried. Timing includes preflight and total. UTF-8 console output requested for device names. No changes to transport timeouts, notification handling, or playback behavior yet. A generated local copy of the pinned MIT upstream Headphones class adds two read methods; original upstream checkout is not modified.
+
+## Targeted regression test
+Compare five alternating manual switches (including after a 30-second idle period) against 0.0.2. Record total, preflight, reply and readback, and any audible delay. A failure is still a failure even if the second read succeeds; save the exact error. Check pin on/off only if desired, and restore the original state. Run release and confirm native automatic switching remains intact. This revision has not been compiled on Windows or hardware tested; no claim of resolving the transport failure.
 
 ## Build
 Windows 10/11 x64, Git, CMake 3.24+, Visual Studio 2022 Build Tools with Desktop development with C++ and Windows SDK. Build requires network access to GitHub for pinned upstream sources. From the extracted directory, run `powershell -ExecutionPolicy Bypass -File .\build.ps1` (process-only policy). Then run `.\build\Release\xm5-poc.exe`.
