@@ -10,3 +10,6 @@ Port the UX and release pattern from https://github.com/xaniess/varispeed (src/u
 
 ## Development gates
 0.0.1: real XM5 source switching, readback, calls, ownership, timings. 0.1.0: Tauri UI, system tray, hotkeys, verified device settings, signed app updater. 0.2.0: automatic switching only if safe and repeatable. 1.0.0: polished installer, documented coverage and license attribution. No hardware claims based solely on mocks. No automatic retries during calls; no disconnect fallback without explicit consent. Native audio source switching preferred; release current stream or selective reconnect only as separately validated fallbacks.
+
+## Hardware evidence from 0.0.1 (2026-12-03)
+User confirmed audible switching both ways; successful reply 50/54 ms and readback 283/267 ms, both slots remained connected. Pin on/off confirmed. Intermittent preflight and device-list reads failed; later recovered. Inactive media pauses after roughly 3 seconds (cause unverified). Battery reported 76% then 9% in separate screenshots; actual charge unverified. 0.0.2 adds bounded read retries and diagnostics, not a transport or playback-resume fix.

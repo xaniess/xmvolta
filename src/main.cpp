@@ -8,6 +8,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <thread>
 
 using Clock = std::chrono::steady_clock;
 static long long elapsed(Clock::time_point t) {
@@ -42,6 +43,26 @@ static const char* result_name(int n) {
         default: return "unknown result";
     }
 }
+// Retry read-only operations, never writes. Preserve every failed attempt for diagnosis.
+static bool refresh(Headphones& h, bool need_devices, bool need_pin) {
+    constexpr int attempts = 3;
+    for (int i=1; i<=attempts; ++i) {
+        auto t = Clock::now();
+        try {
+            h.requestMultipoint();
+            if ((!need_devices || h.hasPairedDevices()) && (!need_pin || h.hasPlaybackPinState())) {
+                if (i>1) std::cout << "Read recovered on attempt " << i << " (" << elapsed(t) << " ms).\n";
+                return true;
+            }
+            std::cout << "Read attempt " << i << "/" << attempts << " incomplete (" << elapsed(t) << " ms).\n"
+                      << h.getMultipointDiagnostics() << '\n';
+        } catch (const std::exception& e) {
+            std::cout << "Read attempt " << i << "/" << attempts << " failed: " << e.what() << '\n';
+        }
+        if (i<attempts) std::this_thread::sleep_for(std::chrono::milliseconds(i==1?150:350));
+    }
+    return false;
+}
 static void show_devices(Headphones& h) {
     if (!h.hasPairedDevices()) { std::cout << "Device list unavailable; no source writes allowed.\n"; return; }
     for (const auto& d : h.getPairedDevices()) {
@@ -50,7 +71,7 @@ static void show_devices(Headphones& h) {
     }
 }
 int main() {
-    std::cout << "XM5 proof of concept v0.0.1 (experimental)\n";
+    std::cout << "XM5 proof of concept v0.0.2 (experimental)\n";
     help();
     try {
         BluetoothWrapper link(std::make_unique<WindowsBluetoothConnector>());
@@ -99,27 +120,27 @@ int main() {
                     h.requestMultipoint();
                     std::cout << h.getMultipointDiagnostics() << '\n';
                 } else if (cmd=="devices") {
-                    h.requestMultipoint(); show_devices(h);
+                    if (refresh(h,true,false)) show_devices(h); else std::cout << "Device list unavailable after retries.\n";
                 } else if (cmd=="switch") {
                     if (!valid_address(arg) || !extra.empty()) { std::cout << "Usage: switch <source MAC>\n"; continue; }
-                    h.requestMultipoint();
-                    if (!h.hasPairedDevices()) { std::cout << "Device list unavailable; refusing write.\n"; continue; }
+                    if (!refresh(h,true,false)) { std::cout << "Device list unavailable; refusing write.\n"; continue; }
                     const auto ds=h.getPairedDevices();
                     auto it=std::find_if(ds.begin(),ds.end(),[&](const auto& d){return d.slot>0&&upper(d.address)==upper(arg);});
                     if (it==ds.end()) { std::cout << "Destination is not connected; refusing write.\n"; continue; }
+                    if (it->playback) { std::cout << "Destination already owns playback; no write sent.\n"; continue; }
                     auto t=Clock::now(); int code=h.switchPlaybackDevice(it->address); auto ack=elapsed(t);
-                    h.requestMultipoint();
+                    bool fresh=refresh(h,true,false);
                     bool observed=false;
-                    if(h.hasPairedDevices()) for(const auto& d:h.getPairedDevices()) if(upper(d.address)==upper(arg)&&d.playback) observed=true;
+                    if(fresh) for(const auto& d:h.getPairedDevices()) if(upper(d.address)==upper(arg)&&d.playback) observed=true;
                     std::cout << "Result: " << result_name(code) << " (" << code << "); reply=" << ack
                               << " ms; with readback=" << elapsed(t) << " ms; target ownership=" << (observed?"observed":"not confirmed") << '\n';
-                    std::cout << "Audible handoff must be verified separately.\n"; show_devices(h);
+                    std::cout << "Audible handoff must be verified separately.\n"; if(fresh) show_devices(h);
                 } else if (cmd=="pin") {
                     if ((arg!="on"&&arg!="off") || !extra.empty()) { std::cout << "Usage: pin on|off\n"; continue; }
-                    h.requestMultipoint();
-                    if (!h.hasPlaybackPinState()) { std::cout << "Lock unsupported or unavailable; refusing write.\n"; continue; }
-                    int code=h.setPlaybackPinned(arg=="on"); h.requestMultipoint();
-                    std::cout << "Result: " << result_name(code) << "; readback=" << (!h.hasPlaybackPinState()?"unknown":h.isPlaybackPinned()?"on":"off") << '\n';
+                    if (!refresh(h,false,true)) { std::cout << "Lock unsupported or unavailable; refusing write.\n"; continue; }
+                    if (h.isPlaybackPinned()==(arg=="on")) { std::cout << "Lock already in requested state; no write sent.\n"; continue; }
+                    int code=h.setPlaybackPinned(arg=="on"); bool fresh=refresh(h,false,true);
+                    std::cout << "Result: " << result_name(code) << "; readback=" << (!fresh?"unknown":h.isPlaybackPinned()?"on":"off") << '\n';
                 } else std::cout << "Unknown command. Type help.\n";
             } catch (const std::exception& e) { std::cerr << "Command failed: " << e.what() << '\n'; }
         }
