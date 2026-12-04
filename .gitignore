@@ -1,0 +1,8 @@
+node_modules/
+dist/
+native/build/
+src-tauri/target/
+src-tauri/binaries/*.exe
+src-tauri/licenses/
+src-tauri/tauri.release.conf.json
+*.key

@@ -1,0 +1,3 @@
+# xm5 design decisions
+
+Inherits the shared [lūtera product guidelines](https://github.com/xaniess/varispeed/blob/main/lutera_product_guidelines.md). Unlike Varispeed, the identity is dark smoked glass and amber ambient light, not warm ivory as the main surface. Use #171411, #211c18, #e8c589, #f5e9d6, and cool metal #bcc3c2. No copper, em dashes, decorative slogans or numbered cards. Main source switching is visually primary. Use Georgia display serif, Segoe UI interface sans, Consolas for timing only. Working title xm5. and one restrained lūtera wordmark. Update control is in the hero. Keep manual release available, settings readback authoritative, and keyboard focus visible. The design screenshot was rendered with simulated data only.

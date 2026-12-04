@@ -16,3 +16,6 @@ User confirmed audible switching both ways; successful reply 50/54 ms and readba
 
 ## Hardware evidence from 0.0.2 (2026-12-03)
 Native switching continues after release; user confirms. Switch replies 194/46 ms, verified 374/247 ms; second switch also incurred a failed 10,787 ms preflight then a 59 ms recovered read. Keep native behavior as default; no automatic media resumption or persistent audio streams. 0.0.3 isolates focused reads and reports total latency, but the transport-level root cause is unverified.
+
+## Hardware evidence from v0.0.3 (2026-12-03)
+Five of five source transfers verified, totals 879, 224, 573, 245, 206 ms. One recovered list read failure. Initialization 3848 ms. User confirmed automatic switching continued after release. v0.1.0 desktop integration is not yet Windows-compiled or hardware-tested.

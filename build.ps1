@@ -1,7 +1,11 @@
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
-cmake -S . -B build -G 'Visual Studio 17 2022' -A x64
-if ($LASTEXITCODE -ne 0) { throw 'CMake configure failed' }
-cmake --build build --config Release
-if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
-Write-Host 'Run .\build\Release\xm5-poc.exe'
+foreach ($cmd in @('git','cmake','node','npm','cargo')) { if (-not (Get-Command $cmd -ErrorAction SilentlyContinue)) { throw "Missing $cmd. See README for installation commands." } }
+& ./scripts/build-native.ps1
+npm install --no-audit --no-fund
+if ($LASTEXITCODE -ne 0) { throw 'npm install failed' }
+npm test
+if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
+npm run tauri -- build
+if ($LASTEXITCODE -ne 0) { throw 'Desktop build failed' }
+Write-Host 'Installer: src-tauri/target/release/bundle/nsis/'

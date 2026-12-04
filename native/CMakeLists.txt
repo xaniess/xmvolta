@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.24)
-project(xm5_poc VERSION 0.0.3 LANGUAGES CXX)
+project(xm5_desktop VERSION 0.1.0 LANGUAGES CXX)
 if(NOT WIN32)
   message(FATAL_ERROR "This prototype requires Windows Bluetooth APIs.")
 endif()
@@ -27,11 +27,14 @@ file(READ "${SB}/Headphones.cpp" HEADPHONES_SOURCE)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/src/focused_reads.inc" FOCUSED_READS)
 file(WRITE "${PATCHED}/Headphones.cpp" "${HEADPHONES_SOURCE}\n${FOCUSED_READS}")
 find_package(Threads REQUIRED)
-add_executable(xm5-poc src/main.cpp
+add_executable(xm5-bridge src/main.cpp
   "${SB}/BluetoothWrapper.cpp" "${SB}/ByteMagic.cpp"
   "${SB}/CommandSerializer.cpp" "${SB}/TimedMessageQueue.cpp"
   "${PATCHED}/Headphones.cpp" "${SB}/windows/WindowsBluetoothConnector.cpp")
-target_compile_features(xm5-poc PRIVATE cxx_std_20)
-target_include_directories(xm5-poc PRIVATE "${PATCHED}" "${SB}" "${SB}/windows")
-target_compile_definitions(xm5-poc PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
-target_link_libraries(xm5-poc PRIVATE Threads::Threads ws2_32 rpcrt4 bthprops)
+target_compile_features(xm5-bridge PRIVATE cxx_std_20)
+target_include_directories(xm5-bridge PRIVATE "${PATCHED}" "${SB}" "${SB}/windows")
+target_compile_definitions(xm5-bridge PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_link_libraries(xm5-bridge PRIVATE Threads::Threads ws2_32 rpcrt4 bthprops)
+# Static C++ runtime for the bundled bridge. Keep the pinned upstream license.
+set_property(TARGET xm5-bridge PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
+file(COPY "${sonybridge_SOURCE_DIR}/LICENSE" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/licenses/SonyBridge")
