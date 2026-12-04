@@ -1,6 +1,6 @@
 [package]
-name = "lutera-xm5"
-version = "0.1.0"
+name = "lutera-xmvolta"
+version = "0.1.1"
 edition = "2021"
 [build-dependencies]
 tauri-build = { version = "2", features = [] }

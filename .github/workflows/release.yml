@@ -28,7 +28,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ github.ref_name }}
-          releaseName: XM5 ${{ github.ref_name }}
+          releaseName: xmvolta ${{ github.ref_name }}
           releaseBody: Windows x64 installer with signed in-app updates. Application updates are independent of Sony firmware.
           releaseDraft: true
           prerelease: false

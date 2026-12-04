@@ -1,6 +1,6 @@
-# lūtera headphone utility (working title)
+# xmvolta / lūtera
 
-Personal, free, local Windows utility. First support WH-1000XM5; no companion app, paid services, or firmware updates. No project name finalized.
+Personal, free, local Windows utility. First support WH-1000XM5; no companion app, paid services, or firmware updates. Product name: xmvolta.
 
 ## Visual direction
 Distinct amber identity, not a copy of Varispeed. Obsidian #171411, smoked glass #2D241B, amber #D48A35, honey #F4C478, ivory #F5E9D6. Silver/chrome as secondary material. Warm light, legible controls, disciplined spacing, consistent type, no copper, no em dashes, no numbered feature cards. Accent colors should not be the sole status indicator. Follow the shared lutera_product_guidelines.md from xaniess/varispeed. Main window and compact tray controls: source selection first, ANC and ambient control, then actual onboard settings. Clearly label unsupported features.
@@ -19,3 +19,7 @@ Native switching continues after release; user confirms. Switch replies 194/46 m
 
 ## Hardware evidence from v0.0.3 (2026-12-03)
 Five of five source transfers verified, totals 879, 224, 573, 245, 206 ms. One recovered list read failure. Initialization 3848 ms. User confirmed automatic switching continued after release. v0.1.0 desktop integration is not yet Windows-compiled or hardware-tested.
+
+## v0.1.1 design revision
+
+Large state-driven dithered listening field, asymmetric source-first layout, optional animation, clear hardware EQ naming, and xmvolta branding. No audio capture or fake spectrum. Five hardware bands plus Clear Bass stay unchanged. A separate optional 15-band Windows software EQ is deferred; it would not apply to iPhone playback. Native bridge unchanged. Windows compilation, hardware validation, and signed release remain outstanding.

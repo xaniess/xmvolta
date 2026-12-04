@@ -1,8 +1,8 @@
-# xm5. / lūtera
+# xmvolta / lūtera
 
-Version 0.1.0, first experimental Windows desktop source build. `xm5.` is a working title, not a final product name. Free, local, open-source headphone control utility for Sony WH-1000XM5 (over-ear). Not affiliated with Sony.
+Version 0.1.1, experimental Windows desktop source build. The project is now named xmvolta. Free, local, open-source headphone control utility for Sony WH-1000XM5 (over-ear). Not affiliated with Sony.
 
-## Run the first desktop build
+## Build the desktop application
 
 Windows 10/11 x64, CMake, Git, Visual Studio 2022 C++ Build Tools with Windows SDK (already used successfully for the CLI), Node.js 22, Rust stable MSVC toolchain, and WebView2 Runtime are required. Node and Rust may already be installed from Varispeed development. Check `node --version`, `npm --version`, `cargo --version`. If missing:
 
@@ -19,7 +19,13 @@ Extract the ZIP, open PowerShell in this folder, and run:
 powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
-This fetches the pinned SonyBridge source, compiles the C++ bridge, installs npm dependencies, runs tests and builds the Tauri Windows NSIS installer. It does not publish anything. Installer location: `src-tauri\target\release\bundle\nsis\`. You may also run `src-tauri\target\release\lutera-xm5.exe` directly from its build directory if the sidecar is present next to it. Do not move the executable separately from the bridge. The CI workflow also builds an unsigned installer artifact on Windows; it has not yet run in a repository.
+This fetches the pinned SonyBridge source, compiles the C++ bridge, installs npm dependencies, runs tests and builds the Tauri Windows NSIS installer. It does not publish anything. Installer location: `src-tauri\target\release\bundle\nsis\`. You may also run `src-tauri\target\release\lutera-xmvolta.exe` directly from its build directory if the sidecar is present next to it. Do not move the executable separately from the bridge. The CI workflow also builds an unsigned installer artifact on Windows; it has not yet run in a repository.
+
+## What changed in 0.1.1
+
+The main visual is a procedural, animated, pixel-dithered listening field with a larger asymmetric layout and less card framing. It responds to verified playback ownership, read noise mode and confirmed custom EQ values. It is not a real-time audio spectrum, and no microphone, PCM capture or audio loopback is used. Motion is throttled to about 13 frames per second, can be disabled, respects reduced motion on startup, and is suspended when the field is outside the viewport or window visibility is reported as hidden. Actual Windows CPU and memory use have not been measured. The hardware EQ remains five bands plus Clear Bass. A separate 15-band Windows software EQ is deliberately deferred.
+
+The application and installer name are updated; the internal application identifier, bridge executable name and saved preset storage keys are retained for compatibility. The native Bluetooth source and protocol logic are unchanged from 0.1.0. Updater configuration still requires a separate repository and signing keys.
 
 ## First use
 
@@ -36,7 +42,7 @@ The foreground source list refreshes every eight seconds. It is not polled while
 - Hardware-confirmed in previous CLI only: Sony V2, Table 2 device list, playback ownership, source handoff both directions, lock on/off. v0.0.3: 5/5 switches at 879, 224, 573, 245, 206 ms total, median 245 ms. Native automatic switching persisted after release.
 - Implemented but not yet hardware-tested in this desktop app: persistent bridge, source UI, tray, global shortcut, battery, ANC/ambient/voice focus, 5-band hardware EQ and Clear Bass, EQ off, local custom presets, DSEE Extreme, Speak-to-Chat, wearing pause, power off when removed, connection quality and touch panel enable/disable. Firmware and codec reads in diagnostics. Generic touch slot discovered by reported name, not hardcoded. Optional reads can fail; controls remain unavailable.
 - Not implemented: adaptive sound profiles, 360 Reality Audio personalization, touch gesture/button remapping, firmware updates, changing multipoint enable state (use Sound Connect), automatic media resume, arbitrary models, or every Sony mobile-app feature. No background resource measurements yet. No full Windows build, real tray/hotkey validation or signed update round trip yet.
-- Local verification: Node state tests, JS parse checks, C++ source syntax check against interface stubs, browser UI smoke test with simulated device responses. These do not validate actual Bluetooth or Windows packaging. No mock data is built into the app.
+- Local verification for 0.1.1: six Node tests, JS parse checks and Chromium UI smoke test with simulated device responses (source switching, ambient state, paused motion, unsigned updater state, narrow layout, release). Native C++ source is unchanged from 0.1.0. These do not validate actual Bluetooth or Windows packaging. No mock data is built into the app.
 
 ## Releases and updater
 

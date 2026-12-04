@@ -65,7 +65,7 @@ fn main(){
         let release=MenuItem::with_id(app,"release","Release headphone control",true,None::<&str>)?;
         let exit=MenuItem::with_id(app,"exit","Quit",true,None::<&str>)?;
         let menu=Menu::with_items(app,&[&open,&toggle,&refresh,&release,&exit])?;
-        TrayIconBuilder::new().icon(app.default_window_icon().unwrap().clone()).tooltip("lūtera xm5").menu(&menu).on_menu_event(|app,event|match event.id.as_ref(){
+        TrayIconBuilder::new().icon(app.default_window_icon().unwrap().clone()).tooltip("xmvolta").menu(&menu).on_menu_event(|app,event|match event.id.as_ref(){
             "open"=>show(app),"toggle"|"refresh"|"release"=>{let _=app.emit("tray-action",event.id.as_ref());},"exit"=>{let state=app.state::<Backend>();if let Ok(mut s)=state.0.try_lock(){*s=None;}app.exit(0);},_=>{}
         }).build(app)?;
         Ok(())
