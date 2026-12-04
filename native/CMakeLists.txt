@@ -27,7 +27,7 @@ file(READ "${SB}/Headphones.cpp" HEADPHONES_SOURCE)
 file(READ "${CMAKE_CURRENT_SOURCE_DIR}/src/focused_reads.inc" FOCUSED_READS)
 file(WRITE "${PATCHED}/Headphones.cpp" "${HEADPHONES_SOURCE}\n${FOCUSED_READS}")
 find_package(Threads REQUIRED)
-add_executable(xm5-bridge src/main.cpp
+add_executable(xm5-bridge src/main.cpp src/audio_meter.cpp
   "${SB}/BluetoothWrapper.cpp" "${SB}/ByteMagic.cpp"
   "${SB}/CommandSerializer.cpp" "${SB}/TimedMessageQueue.cpp"
   "${PATCHED}/Headphones.cpp" "${SB}/windows/WindowsBluetoothConnector.cpp")
