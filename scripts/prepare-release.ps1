@@ -4,10 +4,7 @@ if (!$env:TAURI_UPDATER_PUBKEY -or !$env:TAURI_SIGNING_PRIVATE_KEY) { throw 'Con
 $v = (Get-Content src-tauri/tauri.conf.json -Raw | ConvertFrom-Json).version
 $packageVersion = (Get-Content package.json -Raw | ConvertFrom-Json).version
 $cargoText = Get-Content src-tauri/Cargo.toml -Raw
-$cargoMatch = [regex]::Match($cargoText, '(?m)^[ \t]*version[ \t]*=[ \t]*"([^"\r\n]+)"[ \t]*\r?
-$cfg = @{ bundle=@{createUpdaterArtifacts=$true}; plugins=@{updater=@{pubkey=$env:TAURI_UPDATER_PUBKEY.Trim();endpoints=@("https://github.com/$env:GITHUB_REPOSITORY/releases/latest/download/latest.json");windows=@{installMode='passive'}}}}
-$cfg | ConvertTo-Json -Depth 10 | Set-Content src-tauri/tauri.release.conf.json -Encoding utf8
-)
+$cargoMatch = [regex]::Match($cargoText, '(?m)^[ \t]*version[ \t]*=[ \t]*"([^"\r\n]+)"[ \t]*\r?$')
 if (!$cargoMatch.Success) { throw 'Cannot find Cargo package version.' }
 $cargoVersion = $cargoMatch.Groups[1].Value
 if ($env:GITHUB_REF_NAME -ne "v$v") { throw "Release tag '$env:GITHUB_REF_NAME' must match v$v." }
