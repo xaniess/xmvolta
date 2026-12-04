@@ -1,0 +1,12 @@
+# lūtera headphone utility (working title)
+
+Personal, free, local Windows utility. First support WH-1000XM5; no companion app, paid services, or firmware updates. No project name finalized.
+
+## Visual direction
+Distinct amber identity, not a copy of Varispeed. Obsidian #171411, smoked glass #2D241B, amber #D48A35, honey #F4C478, ivory #F5E9D6. Silver/chrome as secondary material. Warm light, legible controls, disciplined spacing, consistent type, no copper, no em dashes, no numbered feature cards. Accent colors should not be the sole status indicator. Follow the shared lutera_product_guidelines.md from xaniess/varispeed. Main window and compact tray controls: source selection first, ANC and ambient control, then actual onboard settings. Clearly label unsupported features.
+
+## Updater (full app milestone, not in CLI)
+Port the UX and release pattern from https://github.com/xaniess/varispeed (src/updater.js, src/updater.css, tests/updater.test.mjs, .github/workflows/release.yml, release prep script). Tauri 2 updater, stable GitHub Releases latest.json feed for this app's own repository, signed NSIS installers, separate new key pair. Keep private key/password in CI secrets and public key in release config. Check at startup in official installed builds, persistent Updates control near header, installed/available versions, release notes, progress, explicit download and install, retry and release history. Development builds report update checks unavailable; no fake success. Release sidecar cleanly before installer runs. Verify wrong-key and modified-payload rejection, offline handling and version upgrade on real Windows. Tauri payload signatures are not Authenticode signing. Never point this app to Varispeed's feed or reuse its private key.
+
+## Development gates
+0.0.1: real XM5 source switching, readback, calls, ownership, timings. 0.1.0: Tauri UI, system tray, hotkeys, verified device settings, signed app updater. 0.2.0: automatic switching only if safe and repeatable. 1.0.0: polished installer, documented coverage and license attribution. No hardware claims based solely on mocks. No automatic retries during calls; no disconnect fallback without explicit consent. Native audio source switching preferred; release current stream or selective reconnect only as separately validated fallbacks.

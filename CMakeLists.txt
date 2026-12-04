@@ -1,0 +1,23 @@
+cmake_minimum_required(VERSION 3.24)
+project(xm5_poc VERSION 0.0.1 LANGUAGES CXX)
+if(NOT WIN32)
+  message(FATAL_ERROR "This prototype requires Windows Bluetooth APIs.")
+endif()
+include(FetchContent)
+# Pin the upstream revision inspected in the audit. Do not build the upstream GUI.
+FetchContent_Declare(sonybridge
+  GIT_REPOSITORY https://github.com/AmitRajput-Dev/SonyBridge.git
+  GIT_TAG d0ecd561ebf6f1cb87ffbf29528107b2221724d5
+  GIT_SUBMODULES ""
+  SOURCE_SUBDIR no_cmake_target)
+FetchContent_MakeAvailable(sonybridge)
+set(SB "${sonybridge_SOURCE_DIR}/Client")
+find_package(Threads REQUIRED)
+add_executable(xm5-poc src/main.cpp
+  "${SB}/BluetoothWrapper.cpp" "${SB}/ByteMagic.cpp"
+  "${SB}/CommandSerializer.cpp" "${SB}/TimedMessageQueue.cpp"
+  "${SB}/Headphones.cpp" "${SB}/windows/WindowsBluetoothConnector.cpp")
+target_compile_features(xm5-poc PRIVATE cxx_std_20)
+target_include_directories(xm5-poc PRIVATE "${SB}" "${SB}/windows")
+target_compile_definitions(xm5-poc PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_link_libraries(xm5-poc PRIVATE Threads::Threads ws2_32 rpcrt4 bthprops)
