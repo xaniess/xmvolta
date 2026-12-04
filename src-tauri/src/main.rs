@@ -5,13 +5,15 @@ use tauri::{Emitter, Manager, menu::{Menu, MenuItem}, tray::TrayIconBuilder};
 
 struct Bridge { child: Child, stdin: ChildStdin, rx: mpsc::Receiver<String> }
 impl Bridge {
-    fn start() -> Result<Self,String> {
+    fn start() -> Result<Self,String> { Self::start_mode(false) }
+    fn start_mode(meter:bool) -> Result<Self,String> {
         let exe = std::env::current_exe().map_err(|e|e.to_string())?;
         let dir = exe.parent().ok_or("Missing application directory")?;
         let normal = dir.join("xm5-bridge.exe");
         let dev = dir.join("xm5-bridge-x86_64-pc-windows-msvc.exe");
         let path = if normal.is_file() { normal } else { dev };
-        let mut child = Command::new(path).creation_flags(0x08000000).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|e|format!("Bluetooth bridge could not start: {e}"))?;
+        let mut command = Command::new(path);if meter {command.arg("--meter");}
+        let mut child = command.creation_flags(0x08000000).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::null()).spawn().map_err(|e|format!("Bluetooth bridge could not start: {e}"))?;
         let stdin=child.stdin.take().ok_or("Missing bridge input")?;
         let stdout=child.stdout.take().ok_or("Missing bridge output")?;
         let (tx,rx)=mpsc::channel();
@@ -20,7 +22,7 @@ impl Bridge {
     }
     fn request(&mut self, line:&str)->Result<Value,String>{
         writeln!(self.stdin,"{line}").and_then(|_|self.stdin.flush()).map_err(|e|format!("transport: {e}"))?;
-        let raw=self.rx.recv_timeout(Duration::from_secs(35)).map_err(|e|format!("transport: bridge timed out or closed ({e})"))?;
+        let raw=self.rx.recv_timeout(if line=="peak"{Duration::from_secs(2)}else{Duration::from_secs(35)}).map_err(|e|format!("transport: bridge timed out or closed ({e})"))?;
         let val:Value=serde_json::from_str(&raw).map_err(|e|format!("transport: invalid bridge response ({e})"))?;
         if val["ok"].as_bool()==Some(true){Ok(val["data"].clone())}else{Err(val["error"].as_str().unwrap_or("Unknown Bluetooth error").to_string())}
     }
@@ -28,6 +30,14 @@ impl Bridge {
 impl Drop for Bridge {fn drop(&mut self){let _=self.child.kill();let _=self.child.wait();}}
 #[derive(Default)]
 struct Backend(Mutex<Option<Bridge>>);
+#[derive(Default)]
+struct MeterBackend(Mutex<Option<Bridge>>);
+#[derive(Default)]
+struct FullSize(Mutex<Option<tauri::PhysicalSize<u32>>>);
+#[tauri::command]
+async fn audio_peak(app:tauri::AppHandle,enabled:bool)->Result<Value,String>{tauri::async_runtime::spawn_blocking(move||{let state=app.state::<MeterBackend>();let mut slot=state.0.lock().map_err(|_|"Audio meter unavailable")?;if !enabled{*slot=None;return Ok(Value::Null);}if slot.is_none(){*slot=Some(Bridge::start_mode(true)?);}let r=slot.as_mut().unwrap().request("peak");if r.is_err(){*slot=None;}r}).await.map_err(|e|e.to_string())?}
+#[tauri::command]
+fn compact_mode(window:tauri::WebviewWindow,app:tauri::AppHandle,compact:bool)->Result<(),String>{let state=app.state::<FullSize>();let mut old=state.0.lock().map_err(|_|"Window state unavailable")?;let change=(||->tauri::Result<()>{if compact{if old.is_none(){*old=Some(window.inner_size()?);}if window.is_maximized()?{window.unmaximize()?;}window.set_min_size(Some(tauri::LogicalSize::new(340.,440.)))?;window.set_size(tauri::LogicalSize::new(360.,530.))?;window.set_always_on_top(true)?;}else{window.set_always_on_top(false)?;window.set_min_size(Some(tauri::LogicalSize::new(650.,570.)))?;if let Some(size)=*old{window.set_size(size)?;}else{window.set_size(tauri::LogicalSize::new(1180.,860.))?;}*old=None;}Ok(())})();change.map_err(|e|e.to_string())}
 // A narrow command allowlist; no generic shell execution from the webview.
 fn validated(op:&str,args:&[String])->bool{
     if args.iter().any(|s|s.is_empty()||s.len()>32||!s.bytes().all(|b|b.is_ascii_alphanumeric()||b==b':'||b==b'-')){return false;}
@@ -58,7 +68,7 @@ fn show(app:&tauri::AppHandle){if let Some(w)=app.get_webview_window("main"){let
 fn main(){
     let mut builder=tauri::Builder::default().plugin(tauri_plugin_single_instance::init(|app,_,_|show(app))).plugin(tauri_plugin_global_shortcut::Builder::new().build());
     if release_build(){builder=builder.plugin(tauri_plugin_updater::Builder::new().build());}
-    builder.manage(Backend::default()).invoke_handler(tauri::generate_handler![bluetooth,release_build,release_history]).setup(|app|{
+    builder.manage(Backend::default()).manage(MeterBackend::default()).manage(FullSize::default()).invoke_handler(tauri::generate_handler![bluetooth,release_build,release_history,audio_peak,compact_mode]).setup(|app|{
         let open=MenuItem::with_id(app,"open","Open controller",true,None::<&str>)?;
         let toggle=MenuItem::with_id(app,"toggle","Switch audio source",true,None::<&str>)?;
         let refresh=MenuItem::with_id(app,"refresh","Refresh connection",true,None::<&str>)?;
@@ -66,7 +76,7 @@ fn main(){
         let exit=MenuItem::with_id(app,"exit","Quit",true,None::<&str>)?;
         let menu=Menu::with_items(app,&[&open,&toggle,&refresh,&release,&exit])?;
         TrayIconBuilder::new().icon(app.default_window_icon().unwrap().clone()).tooltip("xmvolta").menu(&menu).on_menu_event(|app,event|match event.id.as_ref(){
-            "open"=>show(app),"toggle"|"refresh"|"release"=>{let _=app.emit("tray-action",event.id.as_ref());},"exit"=>{let state=app.state::<Backend>();if let Ok(mut s)=state.0.try_lock(){*s=None;}app.exit(0);},_=>{}
+            "open"=>show(app),"toggle"|"refresh"|"release"=>{let _=app.emit("tray-action",event.id.as_ref());},"exit"=>{let state=app.state::<Backend>();if let Ok(mut s)=state.0.try_lock(){*s=None;}let meter=app.state::<MeterBackend>();if let Ok(mut s)=meter.0.try_lock(){*s=None;}app.exit(0);},_=>{}
         }).build(app)?;
         Ok(())
     }).on_window_event(|w,e|{if let tauri::WindowEvent::CloseRequested{api,..}=e{api.prevent_close();let _=w.hide();}}).run(tauri::generate_context!()).expect("Desktop application failed");

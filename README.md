@@ -1,6 +1,18 @@
-# xmvolta / lūtera
+<p align="center"><img src="assets/xmvolta-wordmark.svg" alt="xmvolta. / lūtera" width="720"></p>
 
-Version 0.1.1, experimental Windows desktop source build. The project is now named xmvolta. Free, local, open-source headphone control utility for Sony WH-1000XM5 (over-ear). Not affiliated with Sony.
+Free, local, open-source headphone control utility for Sony WH-1000XM5 (over-ear). Not affiliated with Sony.
+
+**[Download the latest signed Windows installer](https://github.com/xaniess/xmvolta/releases/latest)**
+
+## What's new in 0.1.2
+
+- Passive source refreshes no longer mark all controls busy or rebuild unchanged source rows. A failed read marks the last confirmed list stale and prevents source selection until recovery.
+- Auto switch active and playback locked are explicitly distinguished.
+- Compact switches the same window into a draggable, always-on-top quick controller. Expand restores the previous full size.
+- Optional amplitude-reactive listening field reads the Windows default XM5 output's peak level via Core Audio when a computer owns playback. No microphone, PCM capture, media upload, or audio stream injection. Phone audio retains state animation because it is not available to Windows. Renamed/non-default outputs may not be metered.
+- Horizontal overscroll is disabled; vertical scrolling is retained.
+
+Windows build and physical validation of these changes are pending.
 
 ## Build the desktop application
 

@@ -34,7 +34,7 @@ add_executable(xm5-bridge src/main.cpp
 target_compile_features(xm5-bridge PRIVATE cxx_std_20)
 target_include_directories(xm5-bridge PRIVATE "${PATCHED}" "${SB}" "${SB}/windows")
 target_compile_definitions(xm5-bridge PRIVATE UNICODE _UNICODE NOMINMAX WIN32_LEAN_AND_MEAN)
-target_link_libraries(xm5-bridge PRIVATE Threads::Threads ws2_32 rpcrt4 bthprops)
+target_link_libraries(xm5-bridge PRIVATE Threads::Threads ws2_32 rpcrt4 bthprops ole32 uuid)
 # Static C++ runtime for the bundled bridge. Keep the pinned upstream license.
 set_property(TARGET xm5-bridge PROPERTY MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 file(COPY "${sonybridge_SOURCE_DIR}/LICENSE" DESTINATION "${CMAKE_CURRENT_BINARY_DIR}/licenses/SonyBridge")

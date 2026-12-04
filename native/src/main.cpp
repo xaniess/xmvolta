@@ -10,6 +10,12 @@
 #include <string>
 #include <thread>
 #include <vector>
+#include <mmdeviceapi.h>
+#include <endpointvolume.h>
+#include <functiondiscoverykeys_devpkey.h>
+#include <wrl/client.h>
+#include <cwctype>
+#include <cmath>
 using Clock = std::chrono::steady_clock;
 static long long ms(Clock::time_point t){return std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now()-t).count();}
 static std::string upper(std::string s){for(auto& c:s)c=static_cast<char>(std::toupper(static_cast<unsigned char>(c)));return s;}
@@ -64,4 +70,40 @@ struct Session {
   throw std::runtime_error("Unknown command");
  }
 };
-int main(){SetConsoleOutputCP(CP_UTF8);try{Session s;std::string line;while(std::getline(std::cin,line)){try{std::istringstream in(line);std::vector<std::string>a;for(std::string v;in>>v;)a.push_back(v);auto r=s.run(a);std::cout<<"{\"ok\":true,\"data\":"<<r<<"}"<<std::endl;}catch(const std::exception& e){std::cout<<"{\"ok\":false,\"error\":"<<q(e.what())<<"}"<<std::endl;}}s.release();}catch(const std::exception& e){std::cout<<"{\"ok\":false,\"error\":"<<q(e.what())<<"}"<<std::endl;return 1;}return 0;}
+// Dedicated process mode. No audio buffers, microphone or Bluetooth commands.
+static int meterMain(){
+ using Microsoft::WRL::ComPtr;
+ HRESULT init=CoInitializeEx(nullptr,COINIT_MULTITHREADED);
+ if(FAILED(init))return 1;
+ {
+  ComPtr<IMMDeviceEnumerator> enumerator;
+  CoCreateInstance(__uuidof(MMDeviceEnumerator),nullptr,CLSCTX_ALL,IID_PPV_ARGS(enumerator.GetAddressOf()));
+  ComPtr<IAudioMeterInformation> meter;
+  auto next=Clock::time_point{};
+  std::string line;
+  while(std::getline(std::cin,line)){
+   if(line!="peak")break;
+   if(Clock::now()>=next){
+    meter.Reset();next=Clock::now()+std::chrono::seconds(1);
+    ComPtr<IMMDevice> device;
+    if(enumerator&&SUCCEEDED(enumerator->GetDefaultAudioEndpoint(eRender,eMultimedia,device.GetAddressOf()))){
+     ComPtr<IPropertyStore> store;
+     if(SUCCEEDED(device->OpenPropertyStore(STGM_READ,store.GetAddressOf()))){
+      PROPVARIANT name{};bool matches=false;
+      if(SUCCEEDED(store->GetValue(PKEY_Device_FriendlyName,&name))&&name.vt==VT_LPWSTR&&name.pwszVal){
+       std::wstring value(name.pwszVal);for(auto& c:value)c=static_cast<wchar_t>(std::towupper(c));matches=value.find(L"WH-1000XM5")!=std::wstring::npos;
+      }
+      PropVariantClear(&name);
+      if(matches)device->Activate(__uuidof(IAudioMeterInformation),CLSCTX_ALL,nullptr,reinterpret_cast<void**>(meter.GetAddressOf()));
+     }
+    }
+   }
+   float value=0;
+   if(meter&&SUCCEEDED(meter->GetPeakValue(&value))&&std::isfinite(value))
+    std::cout<<"{\"ok\":true,\"data\":"<<std::clamp(value,0.0f,1.0f)<<"}"<<std::endl;
+   else std::cout<<"{\"ok\":true,\"data\":null}"<<std::endl;
+  }
+ }
+ CoUninitialize();return 0;
+}
+int main(int argc,char** argv){SetConsoleOutputCP(CP_UTF8);if(argc==2&&std::string(argv[1])=="--meter")return meterMain();try{Session s;std::string line;while(std::getline(std::cin,line)){try{std::istringstream in(line);std::vector<std::string>a;for(std::string v;in>>v;)a.push_back(v);auto r=s.run(a);std::cout<<"{\"ok\":true,\"data\":"<<r<<"}"<<std::endl;}catch(const std::exception& e){std::cout<<"{\"ok\":false,\"error\":"<<q(e.what())<<"}"<<std::endl;}}s.release();}catch(const std::exception& e){std::cout<<"{\"ok\":false,\"error\":"<<q(e.what())<<"}"<<std::endl;return 1;}return 0;}

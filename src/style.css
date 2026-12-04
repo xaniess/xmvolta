@@ -19,3 +19,38 @@ body{background:radial-gradient(ellipse at 27% 0,#49332250 0,transparent 38%),va
 @media(max-width:900px){.shell{padding:24px}.listening{gap:20px;grid-template-columns:minmax(0,1.4fr) minmax(240px,1fr)}.layout{column-gap:24px}.field-head{inset:14px 14px auto}.field-foot{padding:10px 14px}.equalizer{padding-left:20px}}
 @media(max-width:730px){.listening{grid-template-columns:1fr;gap:18px}.field{width:100%}#sound-field{min-height:0}.source{padding:0}.source .section-top h2{font-size:26px}.layout{grid-template-columns:1fr}.noise,.equalizer,.settings{grid-column:1;grid-row:auto}.equalizer{padding:20px 0 0;border-left:0;border-top:1px solid #40382e}.settings{grid-template-columns:1fr}.hero h1{font-size:52px}.field-foot span:last-child{font-size:9px}}
 @media(max-width:400px){.shell{padding:15px}.hero h1{font-size:44px}.field-head h2{font-size:20px}.field-head .eyebrow{font-size:8px}.field-foot{font-size:9px}.header-tools button{padding:6px 8px;font-size:11px}.field-head{inset:10px 10px auto}.motion{font-size:9px}.band span{font-size:9px}}
+
+/* Quiet refreshes, explicit switching mode and compact instrument. */
+html,body{max-width:100%;overflow-x:hidden;overscroll-behavior-x:none}
+.mode-indicator{display:inline-flex;align-items:center;gap:6px;border:1px solid #534536;border-radius:4px;padding:5px 8px;white-space:nowrap;font-size:11px;color:var(--muted)}
+.mode-indicator:before{content:'';width:6px;height:6px;border:1px solid currentColor;border-radius:50%}
+.mode-indicator[data-mode="auto"]{color:#f0cd92;border-color:#947044;background:#a77b2920}
+.mode-indicator[data-mode="auto"]:before{background:#e8c589;box-shadow:0 0 7px #e8c58966}
+.mode-indicator[data-mode="locked"]{color:#c7cdcb;border-color:#69706c;background:#bcc3c211}
+.devices.stale .marker{color:var(--muted)}
+#source-freshness:empty{display:none}
+.field-tools{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto}
+body.compact .shell{max-width:none;padding:14px 16px 10px}
+body.compact .hero{padding:0 0 12px;align-items:center}
+body.compact .hero h1{font-size:39px;margin:0 0 5px}
+body.compact .hero .subtitle{font-size:10px}
+body.compact .header-tools{gap:5px}
+body.compact .header-tools button{font-size:10px;padding:7px}
+body.compact #updates,body.compact .noise,body.compact .equalizer,body.compact .settings,body.compact .diagnostics,body.compact footer{display:none}
+body.compact .statusline{font-size:10px;margin-bottom:13px;flex-wrap:wrap}
+body.compact .layout,body.compact .listening{display:block}
+body.compact .listening{margin:0;padding:0;border:0}
+body.compact .field{margin:0 0 15px}
+body.compact #sound-field{min-height:0}
+body.compact .field-head{inset:9px 10px auto}
+body.compact .field-head h2{font-size:18px}
+body.compact .field-head .eyebrow{font-size:8px}
+body.compact .field-tools{max-width:100px}
+body.compact .field-tools button{font-size:9px;padding:3px 5px}
+body.compact .field-foot{padding:7px 10px;font-size:9px}
+body.compact .source .section-top h2{font-size:23px}
+body.compact .devices{margin:8px 0 12px}
+body.compact .device{min-height:47px;padding:8px 6px}
+body.compact .device .name{font-size:12px}
+body.compact .device .description{font-size:10px}
+body.compact .source-actions button{font-size:11px;padding:8px 6px}
