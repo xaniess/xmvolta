@@ -36,6 +36,50 @@ struct MeterBackend(Mutex<Option<Bridge>>);
 struct FullSize(Mutex<Option<tauri::LogicalSize<f64>>>);
 #[tauri::command]
 async fn audio_peak(app:tauri::AppHandle,enabled:bool)->Result<Value,String>{tauri::async_runtime::spawn_blocking(move||{let state=app.state::<MeterBackend>();let mut slot=state.0.lock().map_err(|_|"Audio meter unavailable")?;if !enabled{*slot=None;return Ok(Value::Null);}if slot.is_none(){*slot=Some(Bridge::start_mode(true)?);}let r=slot.as_mut().unwrap().request("peak");if r.is_err(){*slot=None;}r}).await.map_err(|e|e.to_string())?}
+// Native clipping, not just a CSS border. The region is in physical pixels.
+// Cache the geometry before calling SetWindowRgn, which can send position messages.
+mod silhouette {
+ use std::{cell::Cell,ffi::c_void};
+ type Handle=*mut c_void;
+ #[repr(C)] struct Rect{left:i32,top:i32,right:i32,bottom:i32}
+ #[link(name="user32")]
+ extern "system"{
+  fn GetWindowRect(hwnd:Handle,rect:*mut Rect)->i32;
+  fn GetDpiForWindow(hwnd:Handle)->u32;
+  fn IsZoomed(hwnd:Handle)->i32;
+  fn IsIconic(hwnd:Handle)->i32;
+  fn SetWindowRgn(hwnd:Handle,region:Handle,redraw:i32)->i32;
+ }
+ #[link(name="gdi32")]
+ extern "system"{
+  fn CreateRoundRectRgn(left:i32,top:i32,right:i32,bottom:i32,ellipse_width:i32,ellipse_height:i32)->Handle;
+  fn DeleteObject(object:Handle)->i32;
+ }
+ thread_local!{static LAST:Cell<(usize,i32,i32,i32,bool)>=Cell::new((0,0,0,0,false));}
+ pub fn refresh(hwnd:Handle){
+  if hwnd.is_null(){return;}
+  unsafe{
+   if IsIconic(hwnd)!=0{return;}
+   let mut rect=Rect{left:0,top:0,right:0,bottom:0};
+   if GetWindowRect(hwnd,&mut rect)==0{return;}
+   let w=rect.right-rect.left;let h=rect.bottom-rect.top;
+   if w<=0||h<=0{return;}
+   let dpi=GetDpiForWindow(hwnd).max(96);
+   let diameter=((40.0*dpi as f64/96.0).round() as i32).min(w).min(h);
+   let maximized=IsZoomed(hwnd)!=0;
+   let key=(hwnd as usize,w,h,diameter,maximized);
+   if LAST.with(|c|c.replace(key))==key{return;}
+   let region=if maximized{std::ptr::null_mut()}else{CreateRoundRectRgn(0,0,w,h,diameter,diameter)};
+   if !maximized&&region.is_null(){LAST.with(|c|c.set((0,0,0,0,false)));return;}
+   if SetWindowRgn(hwnd,region,1)==0{
+    if !region.is_null(){DeleteObject(region);}
+    LAST.with(|c|c.set((0,0,0,0,false)));
+    eprintln!("Native rounded window region unavailable");
+   }
+   // On success Windows owns the region. Never delete it here.
+  }
+ }
+}
 // All screen bounds are physical coordinates, including negative monitor origins.
 // Save the full logical size so a monitor DPI change does not shrink or inflate it.
 fn fit_window(x:i32,y:i32,w:u32,h:u32,left:i32,top:i32,area_w:u32,area_h:u32)->(i32,i32,u32,u32){
@@ -54,8 +98,9 @@ fn compact_mode(window:tauri::WebviewWindow,app:tauri::AppHandle,compact:bool)->
   if window.is_maximized()?{window.unmaximize()?;}
   let current=window.outer_position()?;
   let monitor=match window.current_monitor()?{Some(m)=>Some(m),None=>window.primary_monitor()?};
-  let target=if compact{tauri::LogicalSize::new(370.,455.)}else{old.unwrap_or(tauri::LogicalSize::new(1040.,800.))};
+  let target=if compact{tauri::LogicalSize::new(390.,480.)}else{old.unwrap_or(tauri::LogicalSize::new(1040.,800.))};
   let minimum=if compact{tauri::LogicalSize::new(350.,420.)}else{tauri::LogicalSize::new(650.,570.)};
+  window.set_resizable(true)?;
   window.set_min_size(None::<tauri::LogicalSize<f64>>)?;
   if let Some(m)=monitor{
    let a=m.work_area();let scale=m.scale_factor();
@@ -67,7 +112,10 @@ fn compact_mode(window:tauri::WebviewWindow,app:tauri::AppHandle,compact:bool)->
   }else{
    window.set_size(target)?;window.set_min_size(Some(minimum))?;
   }
-  window.set_always_on_top(compact)?;if !compact{*old=None;}Ok(())
+  window.set_always_on_top(compact)?;
+  window.set_resizable(!compact)?;
+  if !compact{window.set_maximizable(true)?;*old=None;}
+  Ok(())
  })();change.map_err(|e|e.to_string())
 }
 #[cfg(test)]
@@ -75,6 +123,8 @@ mod window_fit_tests{
  use super::fit_window;
  #[test] fn bottom_right_expand(){assert_eq!(fit_window(1550,700,1040,800,0,0,1920,1040),(880,240,1040,800));}
  #[test] fn negative_monitor_origin(){assert_eq!(fit_window(-400,900,1000,800,-1920,0,1920,1040),(-1000,240,1000,800));}
+ #[test] fn compact_on_bottom_right(){assert_eq!(fit_window(1830,950,390,480,0,0,1920,1040),(1530,560,390,480));}
+ #[test] fn compact_at_150_percent(){assert_eq!(fit_window(1450,800,585,720,0,0,1920,1040),(1335,320,585,720));}
  #[test] fn oversized_on_small_screen(){assert_eq!(fit_window(200,100,1600,1200,0,40,1280,720),(0,40,1280,720));}
 }
 // A narrow command allowlist; no generic shell execution from the webview.
@@ -117,6 +167,7 @@ fn main(){
         TrayIconBuilder::new().icon(app.default_window_icon().unwrap().clone()).tooltip("xmvolta").menu(&menu).on_menu_event(|app,event|match event.id.as_ref(){
             "open"=>show(app),"toggle"|"refresh"|"release"=>{let _=app.emit("tray-action",event.id.as_ref());},"exit"=>{let state=app.state::<Backend>();if let Ok(mut s)=state.0.try_lock(){*s=None;}let meter=app.state::<MeterBackend>();if let Ok(mut s)=meter.0.try_lock(){*s=None;}app.exit(0);},_=>{}
         }).build(app)?;
+        if let Some(w)=app.get_webview_window("main"){if let Ok(hwnd)=w.hwnd(){silhouette::refresh(hwnd.0 as *mut std::ffi::c_void);}}
         Ok(())
-    }).on_window_event(|w,e|{if let tauri::WindowEvent::CloseRequested{api,..}=e{api.prevent_close();let _=w.hide();}}).run(tauri::generate_context!()).expect("Desktop application failed");
+    }).on_window_event(|w,e|{if w.label()=="main"{match e{tauri::WindowEvent::Resized(_)|tauri::WindowEvent::ScaleFactorChanged{..}=>{if let Ok(hwnd)=w.hwnd(){silhouette::refresh(hwnd.0 as *mut std::ffi::c_void);}},tauri::WindowEvent::CloseRequested{api,..}=>{api.prevent_close();let _=w.hide();},_=>{}}}}).run(tauri::generate_context!()).expect("Desktop application failed");
 }

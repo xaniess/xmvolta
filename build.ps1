@@ -8,4 +8,6 @@ npm test
 if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
 npm run tauri -- build
 if ($LASTEXITCODE -ne 0) { throw 'Desktop build failed' }
+cargo test --release --manifest-path src-tauri/Cargo.toml --bin lutera-xmvolta window_fit_tests
+if ($LASTEXITCODE -ne 0) { throw 'Window geometry tests failed' }
 Write-Host 'Installer: src-tauri/target/release/bundle/nsis/'
