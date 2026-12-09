@@ -13,9 +13,9 @@ test('noise and verified source drive visual parameters',()=>{
  assert.equal(fieldParameters({connected:true,ownerId:'a',bands:[-5,0,0,0,0,0]}).ripple,1+5/120);
  assert.equal(fieldParameters({bands:[NaN,0,0,0,0,0]}).ripple,1);
 });
-test('dither field produces deterministic opaque pixels and visibly changes with time',()=>{
+test('dither field produces deterministic transparent pixels and visibly changes with time',()=>{
  const mk=()=>({width:120,height:62,data:new Uint8ClampedArray(120*62*4)});
  const p=fieldParameters({connected:true,ownerId:'a'});
  const a=paintField(mk(),1,p).data,b=paintField(mk(),1,p).data,c=paintField(mk(),2,p).data;
- assert.deepEqual(a,b);assert.notDeepEqual(a,c);assert.ok(a.every((v,i)=>i%4!==3||v===255));
+ assert.deepEqual(a,b);assert.notDeepEqual(a,c);assert.equal(a[3],0);assert.ok(a.some((v,i)=>i%4===3&&v>0));assert.ok(a.some((v,i)=>i%4===3&&v>0&&v<255));
 });

@@ -42,3 +42,23 @@ body.compact .content-scroll{padding:0}
 body.compact .source{padding-bottom:5px}
 body.compact .app-footer{padding-top:7px}
 @media(max-width:650px){.shell{padding-left:16px;padding-right:16px}.window-action{width:26px}.header-tools{gap:3px}}
+
+/* Material and motion polish, with no opaque canvas or blend layer. */
+.field{padding-top:9px}
+.field-head{min-height:34px}
+#sound-field{display:block;height:clamp(112px,15vw,174px);mix-blend-mode:normal;background:transparent;object-fit:fill;margin:0}
+.field-foot{min-height:24px;gap:10px;padding:0;margin:0}
+.source{padding-top:10px}
+.content-scroll{scroll-behavior:auto;overscroll-behavior-y:contain}
+.window-controls{gap:3px}
+.window-action{width:32px;height:34px;min-height:34px;border-radius:8px}
+.window-action .ico{width:18px;height:18px;flex-basis:18px;stroke-width:1.45}
+#compact .ico{width:20px;height:20px;flex-basis:20px;stroke-width:1.5}
+#compact{border-radius:10px;background:#ffffff08;box-shadow:none}
+body.compact .field{padding-top:5px;padding-bottom:0}
+body.compact .field-head{min-height:30px}
+body.compact #sound-field{height:112px}
+body.compact .field-foot{min-height:24px}
+body.compact .source{padding-top:7px}
+body.compact .window-action .ico{width:17px;height:17px;flex-basis:17px}
+@media(max-width:760px){.window-action{width:28px}.hero .header-tools{gap:4px}}
