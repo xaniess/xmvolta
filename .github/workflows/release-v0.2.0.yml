@@ -1,0 +1,54 @@
+name: Publish xmvolta v0.2.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release-v0.2.0.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    env:
+      TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+      TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+      TAURI_UPDATER_PUBKEY: ${{ vars.TAURI_UPDATER_PUBKEY }}
+      XM5_SIGNED_RELEASE: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: '22'}
+      - uses: dtolnay/rust-toolchain@stable
+      - run: ./scripts/build-native.ps1
+        shell: pwsh
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: ./scripts/prepare-release.ps1 -ReleaseTag v0.2.0
+        shell: pwsh
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: v0.2.0
+          releaseCommitish: ${{ github.sha }}
+          releaseName: xmvolta v0.2.0
+          releaseBody: |
+            A new glass enclosure, amber listening field and curated typography.
+
+            - Frameless Windows Acrylic interface and refined controls.
+            - Fixed-size, always-on-top compact mode with screen-aware expansion.
+            - Transparent audio-amplitude visualizer and quieter refreshes.
+            - Existing XM5 switching, playback lock, hardware EQ and ANC.
+
+            Windows x64, WH-1000XM5 only. Other models, Linux and Call Clarity remain out of scope. Windows code-signing reputation warnings may still occur.
+          releaseDraft: true
+          prerelease: false
+          uploadUpdaterJson: true
+          updaterJsonPreferNsis: true
+          args: --bundles nsis --config src-tauri/tauri.release.conf.json
+
+      - run: cargo test --release --manifest-path src-tauri/Cargo.toml --bin lutera-xmvolta window_fit_tests
+      - run: ./scripts/verify-and-publish-v020.ps1
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -18,3 +18,7 @@ Remove the opaque canvas and screen blend, use transparent alpha dots with quiet
 ## Final compact and native silhouette polish
 
 User approved the refined interface and requested actual rounded corners, one non-resizable compact size and circular rather than oval listening-field controls. The Win32 rounded region uses a 20 logical pixel corner radius matching CSS; refresh on native resize and DPI change and remove the region when maximized. This is actual native clipping, but the interaction with Acrylic and border appearance requires testing on the user's machine. Full mode remains resizable. Compact targets 390 x 480 logical pixels with native resizing disabled; screen fitting takes priority on exceptionally small work areas. Keep an internal scroll fallback rather than silently clipping controls. Long device labels and status text have bounded display space and full text available as a tooltip. No other layout or functionality changes.
+
+## v0.2.0 release decision
+
+User requested reverting the native rounded region after it introduced visible unwanted window chrome. Remove Win32 region clipping and restore the previous 9px CSS glass edge. Keep fixed compact dimensions (390 x 480 logical pixels, monitor fitting fallback), non-resizable compact mode, equal 32px circular controls, and screen-aware expansion. Native window remains frameless and uses Acrylic. True large-radius native clipping is deferred by user choice. Release version is 0.2.0. Preserve all previously accepted visual changes and XM5-only behavior.

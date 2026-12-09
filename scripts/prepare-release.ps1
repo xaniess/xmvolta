@@ -1,3 +1,4 @@
+param([string]$ReleaseTag = $env:GITHUB_REF_NAME)
 $ErrorActionPreference = 'Stop'
 Set-Location (Join-Path $PSScriptRoot '..')
 if (!$env:TAURI_UPDATER_PUBKEY -or !$env:TAURI_SIGNING_PRIVATE_KEY) { throw 'Configure a new updater public and private key for this repository.' }
@@ -7,7 +8,8 @@ $cargoText = Get-Content src-tauri/Cargo.toml -Raw
 $cargoMatch = [regex]::Match($cargoText, '(?m)^[ \t]*version[ \t]*=[ \t]*"([^"\r\n]+)"[ \t]*\r?$')
 if (!$cargoMatch.Success) { throw 'Cannot find Cargo package version.' }
 $cargoVersion = $cargoMatch.Groups[1].Value
-if ($env:GITHUB_REF_NAME -ne "v$v") { throw "Release tag '$env:GITHUB_REF_NAME' must match v$v." }
+if ($ReleaseTag -ne "v$v") { throw "Release tag '$ReleaseTag' must match v$v." }
+if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne $ReleaseTag) { throw 'Release tag does not match checkout ref.' }
 if ($packageVersion -ne $v) { throw "package.json version '$packageVersion' must match $v." }
 if ($cargoVersion -ne $v) { throw "Cargo.toml version '$cargoVersion' must match $v." }
 Write-Host "Release version verified: $v."

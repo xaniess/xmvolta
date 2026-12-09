@@ -63,9 +63,7 @@ body.compact .source{padding-top:7px}
 body.compact .window-action .ico{width:17px;height:17px;flex-basis:17px}
 @media(max-width:760px){.window-action{width:28px}.hero .header-tools{gap:4px}}
 
-/* Final silhouette and compact sizing. Native region uses the same 20px radius. */
-:root{--radius:20px}
-.shell:before{border-radius:17px}
+/* Fixed compact geometry. Preserve the original frameless glass edge. */
 body.maximized .shell,body.maximized .shell:before{border-radius:0}
 body.compact .field-tools .icon-btn{
  width:32px;height:32px;min-width:32px;min-height:32px;
