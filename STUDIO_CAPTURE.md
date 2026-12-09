@@ -1,0 +1,3 @@
+# Studio capture only
+
+Derived from the published v0.2.0 commit d5888df453e3b7749f1ac662aa119a97908f63df. Never merge or tag this branch. The distinct application identifier and executable allow installation alongside the official version. No native Bluetooth sidecar, updater plugin, live audio capture or registered shortcut. Device state and amplitude are simulated. The original UI and native Acrylic remain in use. Use the compact control for both screenshot compositions; close exits this capture app. Uninstall Studio Capture separately when done. Label public screenshots as sample device state. For future lūtera projects repeat only after a release is finalized, then keep the capture code outside production.
