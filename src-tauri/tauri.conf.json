@@ -14,11 +14,19 @@
       {
         "label": "main",
         "title": "xmvolta / lūtera",
-        "width": 1180,
-        "height": 860,
+        "width": 1040,
+        "height": 800,
         "minWidth": 650,
         "minHeight": 570,
-        "backgroundColor": "#171411"
+        "backgroundColor": "#00000000",
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "windowEffects": {
+          "effects": [
+            "acrylic"
+          ]
+        }
       }
     ],
     "security": {

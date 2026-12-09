@@ -11,3 +11,34 @@ button,input,select,textarea{font:inherit;color:inherit}button,select,input[type
 @media(max-width:650px){.layout{grid-template-columns:1fr}.shell{padding:0 16px 12px}.hero h1{font-size:36px}.hero{min-height:68px}.header-tools button{font-size:11px;padding:6px}.header-tools .icon-btn{padding:0}.settings{grid-template-columns:1fr}.field-readout{font-size:14px}.field-foot{flex-wrap:wrap;gap:2px 9px}.device{display:flex;flex-direction:column;justify-content:center;text-align:center;min-height:88px}.device .description{display:none}.device .name{font-size:12px}#toggle{width:54px;height:54px;min-height:54px}#pin{min-width:0;font-size:11px}.footline{font-size:11px}}
 body.compact{padding:5px}body.compact .shell{width:100%;padding:0 19px 13px;border-radius:26px}body.compact .hero{min-height:64px}body.compact .hero h1{font-size:35px}body.compact .hero .subtitle{font-size:11px}body.compact #updates,body.compact .noise,body.compact .equalizer,body.compact .settings,body.compact .diagnostics,body.compact .credit,body.compact #connect:not([data-disconnected=true]){display:none}body.compact .layout{display:block}body.compact .field{padding:8px 0 4px}body.compact .field-head{font-size:11px}body.compact .field-tools button{width:34px;height:30px;min-width:34px;min-height:30px}body.compact #sound-field{height:126px}body.compact .field-foot{font-size:10px;gap:3px 8px}body.compact .field-readout{font-size:12px}body.compact .source{padding:6px 0 10px}body.compact .section-top h2{font:400 11px/1.4 var(--ui);color:var(--muted)}body.compact .section-top .icon-btn{width:28px;height:28px;min-width:28px;min-height:28px}body.compact .devices{gap:6px;margin:4px 0 10px}body.compact .devices[data-count="2"]{grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr)}body.compact .device{display:flex;flex-direction:column;justify-content:center;text-align:center;padding:8px 2px;gap:4px;min-height:82px;border-radius:12px}body.compact .device .ico{width:20px;height:20px;flex-basis:20px}body.compact .device .name{font-size:12px}body.compact .device .description{display:none}body.compact .device .marker{font-size:10px}body.compact #toggle{width:52px;height:52px;min-height:52px}body.compact #toggle .ico{width:22px;height:22px;flex-basis:22px}body.compact .transfer>span{font-size:10px}body.compact #pin{min-height:30px;padding:5px 8px;font-size:10px}body.compact .footline{font-size:10px;gap:4px;flex-wrap:wrap}body.compact #mode-icon .ico{width:14px;height:14px;flex-basis:14px}body.compact .app-footer{font-size:10px;gap:6px;align-items:start}body.compact .app-footer .ico{width:14px;height:14px;flex-basis:14px}body.compact .battery-wrap{white-space:normal}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
+
+/* Native material experiment: the enclosure is the entire window, not a card.
+   The compositor provides the backdrop; CSS supplies only tint and optical edges.
+   Use the inner scroll surface so window chrome and footer remain fixed. */
+:root{background:transparent;--radius:9px}
+html,body{height:100%;width:100%;min-height:0;background:transparent;overflow:hidden}
+body,body.compact{padding:0}
+.shell,body.compact .shell{width:100%;height:100%;min-height:0;margin:0;display:flex;flex-direction:column;overflow:hidden;padding:0 28px 9px;border-radius:var(--radius);background:radial-gradient(ellipse at 8% 0,#dedbd225,transparent 50%),radial-gradient(ellipse at 76% 100%,#d6ad6f16,transparent 48%),linear-gradient(155deg,rgba(61,59,54,.77),rgba(42,39,36,.75) 55%,rgba(68,56,43,.76));box-shadow:inset 0 1px 2px #fff9efcf,inset 1px 0 1px #faf5e587,inset -1px 0 2px #cfd6d570,inset 0 -2px 3px #ffe4b98f}
+.shell:before{border-radius:6px;z-index:1}
+.hero{flex:none;min-height:75px;user-select:none;cursor:default}
+.hero .brand-drag{flex:1;min-width:0}
+.header-tools{flex:none}
+.window-controls{display:flex;align-items:center;gap:2px}
+.window-action{display:inline-grid;place-items:center;width:30px;height:32px;min-height:32px;padding:0;border:0;background:transparent;border-radius:7px}
+.window-action .ico{width:15px;height:15px;flex-basis:15px}
+#window-hide:hover:not(:disabled){background:#c54e452e}
+.content-scroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-x:none;scrollbar-width:thin;scrollbar-color:#e4d2b660 transparent;padding:0 2px}
+.app-footer,.credit{flex:none}
+body.compact .shell{padding:0 15px 9px}
+body.compact .hero{min-height:58px}
+body.compact .header-tools{gap:3px}
+body.compact .window-controls{gap:0}
+body.compact .window-action{width:24px;height:28px;min-height:28px}
+body.compact #window-maximize{display:none}
+body.compact #compact{width:33px;min-width:33px;height:33px}
+body.compact #sound-field{height:110px}
+body.compact .field{padding-top:5px}
+body.compact .content-scroll{padding:0}
+body.compact .source{padding-bottom:5px}
+body.compact .app-footer{padding-top:7px}
+@media(max-width:650px){.shell{padding-left:16px;padding-right:16px}.window-action{width:26px}.header-tools{gap:3px}}
