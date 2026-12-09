@@ -47,7 +47,7 @@ async function setShortcut(next){if(!native)return;const old=shortcut;try{if(old
 $('#shortcut').onchange=()=>setShortcut($('#shortcut').value);
 async function toggleCompact(){if(!native)return;const next=!compact;try{await invoke('compact_mode',{compact:next});compact=next;document.body.classList.toggle('compact',compact);iconButton($('#compact'),compact?'expand':'compact',compact?'Expand full controller':'Compact mode');$('#compact').setAttribute('aria-pressed',String(compact));window.scrollTo(0,0);}catch(e){record('Compact mode: '+e);status('Could not resize window.');}}
 $('#compact').onclick=toggleCompact;
-const nativeWindow=getCurrentWindow();
+const nativeWindow=native?getCurrentWindow():null;
 for(const [id,action] of [['window-minimize',()=>nativeWindow.minimize()],['window-maximize',()=>nativeWindow.toggleMaximize()],['window-hide',()=>nativeWindow.hide()]]){
  const button=$('#'+id);button.disabled=!native;button.onclick=async()=>{if(!native)return;try{await action();if(id==='window-hide'||id==='window-minimize')field.setVisible(false);}catch(e){record('Window action: '+e);status('Window action unavailable');}};
 }
