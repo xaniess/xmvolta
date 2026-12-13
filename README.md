@@ -17,9 +17,9 @@
 <p align="center"><sub>Windows 10/11 · 64-bit · WH-1000XM5 · Free and open source</sub></p>
 
 <p align="center">
-  <img src="assets/glass-controller.svg" width="740" alt="Illustration of the xmvolta glass controller, with an amber listening field and two connected devices">
+  <img src="assets/xmvolta-full.webp" width="900" alt="xmvolta full controller with two connected sample devices and an illuminated amber listening field">
 </p>
-<p align="center"><sub>v0.2.0 design illustration</sub></p>
+<p align="center"><sub>Full controller Â· v0.2.0 Â· Sample device state</sub></p>
 
 ## Stay in control
 
@@ -31,6 +31,11 @@
 | **Listen in light** | A dithered amber listening field responds to the Windows headphone output level when available. |
 
 No account. No subscription. No cloud audio processing.
+
+<p align="center">
+  <img src="assets/xmvolta-compact.webp" width="370" alt="xmvolta fixed-size compact controller with Laptop and iPhone sample sources">
+</p>
+<p align="center"><sub>Compact mode Â· v0.2.0 Â· Sample device state</sub></p>
 
 ## Get started
 
