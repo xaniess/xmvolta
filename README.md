@@ -19,7 +19,7 @@
 <p align="center">
   <img src="assets/xmvolta-full.webp" width="900" alt="xmvolta full controller with two connected sample devices and an illuminated amber listening field">
 </p>
-<p align="center"><sub>Full controller Â· v0.2.0 Â· Sample device state</sub></p>
+<p align="center"><sub>Full controller · v0.2.0 · Sample device state</sub></p>
 
 ## Stay in control
 
@@ -35,7 +35,7 @@ No account. No subscription. No cloud audio processing.
 <p align="center">
   <img src="assets/xmvolta-compact.webp" width="370" alt="xmvolta fixed-size compact controller with Laptop and iPhone sample sources">
 </p>
-<p align="center"><sub>Compact mode Â· v0.2.0 Â· Sample device state</sub></p>
+<p align="center"><sub>Compact mode · v0.2.0 · Sample device state</sub></p>
 
 ## Get started
 
